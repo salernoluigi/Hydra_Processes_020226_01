@@ -47,7 +47,6 @@ uint32_t	count=0;
 	uart_start_receive(&Uart3_LCD_Drv);
 	uart_start_receive(&Uart7_Easy_Drv);
 	global_timer_init();
-	HAL_GPIO_WritePin(SLEEP_3G_GPIO_Port, SLEEP_3G_Pin, GPIO_PIN_RESET);
 	while(1)
 	{
 		wait_event(EVENT_TIMER | EVENT_ADC1_IRQ | EVENT_UART3_IRQ | EVENT_I2C1_IRQ | EVENT_SW_MODULES);
@@ -75,6 +74,11 @@ uint32_t	count=0;
 						{
 							HAL_GPIO_WritePin(AC_CMD0_GPIO_Port, AC_CMD0_Pin, GPIO_PIN_RESET);
 							HAL_GPIO_WritePin(PIN_TIM1_CH2_GPIO_Port, PIN_TIM1_CH2_Pin, GPIO_PIN_RESET);
+						}
+						else
+						{
+							HAL_GPIO_WritePin(AC_CMD0_GPIO_Port, AC_CMD0_Pin, GPIO_PIN_SET);
+							HAL_GPIO_WritePin(PIN_TIM1_CH2_GPIO_Port, PIN_TIM1_CH2_Pin, GPIO_PIN_SET);
 						}
 						if ( HYDRA_Struct.hydrapen_running == 1 )
 						{

@@ -51,7 +51,8 @@ extern	uint32_t	callback_vp_au_ionopen_clean(uint16_t	data0_val,uint16_t	data1_v
 extern	uint32_t	callback_vp_vortex(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_vortex_dose(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_vortex_vacuum(uint16_t	data0_val,uint16_t	data1_val);
-extern	uint32_t	callback_vp_vortex_speed(uint16_t	data0_val,uint16_t	data1_val);
+extern	uint32_t	callback_vp_vortex_peri_speed(uint16_t	data0_val,uint16_t	data1_val);
+extern	uint32_t	callback_vp_vortex_std_speed(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_linfocup_set_intensity(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_linfocup_set_release(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_linfocup_set_su(uint16_t	data0_val,uint16_t	data1_val);
@@ -156,8 +157,12 @@ VPLCD_Struct_t		VPLCD_Struct[MAX_VPCOUNT] =
 				.vp_callback = callback_vp_vortex_vacuum,
 		},
 		{
-				.vp = VORTEX_SPEED_VP,
-				.vp_callback = callback_vp_vortex_speed,
+				.vp = VORTEX_SPEED_PERI_VP,
+				.vp_callback = callback_vp_vortex_peri_speed,
+		},
+		{
+				.vp = VORTEX_SPEED_STD_VP,
+				.vp_callback = callback_vp_vortex_peri_speed,
 		},
 		{
 				.vp = TIMESET_VP,

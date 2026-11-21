@@ -86,15 +86,23 @@
  * data0_val = data1_val = l = value
  */
 
-#define VORTEX_VP		  	0x1600
-#define VORTEX_VACUUM_VP  	0x1601	// proporzionale vacuum vortex
-#define VORTEX_DOSE_VP	  	0x1602	// stepper dose
-#define VORTEX_SPEED_VP	  	0x1603	// pwm motore 12V
-/* aggiungere 1604 per muovere
+#define VORTEX_VP		  		0x1600	// start
+#define VORTEX_VACUUM_VP  		0x1601	// proporzionale vacuum vortex
+#define VORTEX_DOSE_VP	  		0x1602	// stepper dose
+#define VORTEX_SPEED_PERI_VP  	0x1603	// pwm motore peristaltica
+#define VORTEX_SPEED_STD_VP	  	0x1604	// pwm motore 12V
+/*
+ * Proposal
+ * #define VORTEX_VP		  		0x1600	// start
+ * #define VORTEX_VACUUM_VP  		0x1601	// proporzionale vacuum vortex
+ * #define VORTEX_SPEED_M_VP  		0x1602	// manipolo
+ * #define VORTEX_DOSE_VP	  		0x1603	// stepper dose peristaltica
+ * #define VORTEX_PROP_PROD_VP	  	0x1604	// proporzionale prodotto prop ev
  *
-#define	HYDRAPEN_PROP_PRODUCT_PORT		AUX4_TIM15_CH2_GPIO_Port	// J44 PWM prop
-#define	HYDRAPEN_PROP_PRODUCT_PIN		AUX4_TIM15_CH2_Pin
- * */
+ * VORTEX_DOSE_VP in alternativa a VORTEX_PROP_PROD_VP
+ *
+ */
+
 #define MOUSSE_VP         	0x1700	//
 
 #define IONOPEN_VP        			0x1800

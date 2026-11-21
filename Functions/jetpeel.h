@@ -28,10 +28,10 @@
 #define	JETPEEL_PUMP24V_PORT	PIN_TIM1_CH2_GPIO_Port		/* J19 pompa supplementare 24V*/
 #define	JETPEEL_PUMP24V_PIN		PIN_TIM1_CH2_Pin
 
-#define	JETPEEL_EV_PORT			AUX2_OUT_NOPWM_GPIO_Port	/* J45 */
-#define	JETPEEL_EV_PIN			AUX2_OUT_NOPWM_Pin
 #define	JETPEEL_EV3WARIA_PORT	PIN_TIM1_CH4_GPIO_Port		/* J21 */
 #define	JETPEEL_EV3WARIA_PIN	PIN_TIM1_CH4_Pin
+#define	JETPEEL_EV2V_PORT		PIN_TIM5_CH1_GPIO_Port		/* J30 */
+#define	JETPEEL_EV2V_PIN		PIN_TIM5_CH1_Pin
 
 extern	uint32_t jetpeel_init(void);
 extern	uint32_t jetpeel_set_out(uint32_t level);

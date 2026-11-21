@@ -30,8 +30,6 @@ extern	void ac_cmd1_on(void);
 extern	void ac_cmd1_off(void);
 extern	void ac_cmd2_on(void);
 extern	void ac_cmd2_off(void);
-extern	void buzzer_on(void);
-extern	void buzzer_off(void);
 extern	void hydrogen_on(void);
 extern	void hydrogen_off(void);
 extern	void aux1_on(void);
