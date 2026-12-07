@@ -34,11 +34,12 @@
 #define	MOUSSE_OP		6
 #define	PRESSO_OP		7
 #define	VORTEX_OP		8
+#define	PELTIER_OP		9
 */
 
 typedef struct
 {
-	uint32_t			op_time[9];
+	uint32_t			op_time[10];
 	uint32_t			time_to_update;
 }Hydra_Counters_TypeDef;
 

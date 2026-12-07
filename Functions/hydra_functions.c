@@ -39,7 +39,10 @@ extern	uint32_t	callback_vp_jetpeel(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_jetpeel_program(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_ozone(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_peltier1(uint16_t	data0_val,uint16_t	data1_val);
+extern	uint32_t	callback_vp_incr_peltier1(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_peltier2(uint16_t	data0_val,uint16_t	data1_val);
+extern	uint32_t	callback_vp_incr_peltier2(uint16_t	data0_val,uint16_t	data1_val);
+
 extern	uint32_t	callback_vp_airpen(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_bioled(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_pricking(uint16_t	data0_val,uint16_t	data1_val);
@@ -48,11 +51,12 @@ extern	uint32_t	callback_vp_au_ionopen(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_au_timeset(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_au_mousse(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_au_ionopen_clean(uint16_t	data0_val,uint16_t	data1_val);
-extern	uint32_t	callback_vp_vortex(uint16_t	data0_val,uint16_t	data1_val);
-extern	uint32_t	callback_vp_vortex_dose(uint16_t	data0_val,uint16_t	data1_val);
-extern	uint32_t	callback_vp_vortex_vacuum(uint16_t	data0_val,uint16_t	data1_val);
+extern	uint32_t	callback_vp_vortex_start_peri(uint16_t	data0_val,uint16_t	data1_val);
+extern	uint32_t	callback_vp_vortex_start_prop(uint16_t	data0_val,uint16_t	data1_val);
+extern	uint32_t	callback_vp_vortex_speed_m(uint16_t	data0_val,uint16_t	data1_val);
+extern	uint32_t	callback_vp_vortex_dose_prop(uint16_t	data0_val,uint16_t	data1_val);
+extern	uint32_t	callback_vp_vortex_set_vacuum(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_vortex_peri_speed(uint16_t	data0_val,uint16_t	data1_val);
-extern	uint32_t	callback_vp_vortex_std_speed(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_linfocup_set_intensity(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_linfocup_set_release(uint16_t	data0_val,uint16_t	data1_val);
 extern	uint32_t	callback_vp_linfocup_set_su(uint16_t	data0_val,uint16_t	data1_val);
@@ -109,8 +113,16 @@ VPLCD_Struct_t		VPLCD_Struct[MAX_VPCOUNT] =
 				.vp_callback = callback_vp_peltier1,
 		},
 		{
+				.vp = PELTIER_1_INCR_VP,
+				.vp_callback = callback_vp_incr_peltier1,
+		},
+		{
 				.vp = PELTIER_2_VP,
 				.vp_callback = callback_vp_peltier2,
+		},
+		{
+				.vp = PELTIER_2_INCR_VP,
+				.vp_callback = callback_vp_incr_peltier2,
 		},
 		{
 				.vp = AIRPEN_VP,
@@ -145,24 +157,28 @@ VPLCD_Struct_t		VPLCD_Struct[MAX_VPCOUNT] =
 				.vp_callback = callback_vp_au_ionopen_clean,
 		},
 		{
-				.vp = VORTEX_VP,
-				.vp_callback = callback_vp_vortex,
+				.vp = VORTEX_VP_START_PERI,
+				.vp_callback = callback_vp_vortex_start_peri,
 		},
 		{
-				.vp = VORTEX_DOSE_VP,
-				.vp_callback = callback_vp_vortex_dose,
+				.vp = VORTEX_VP_START_PROP,
+				.vp_callback = callback_vp_vortex_start_prop,
 		},
 		{
 				.vp = VORTEX_VACUUM_VP,
-				.vp_callback = callback_vp_vortex_vacuum,
+				.vp_callback = callback_vp_vortex_set_vacuum,
 		},
 		{
-				.vp = VORTEX_SPEED_PERI_VP,
-				.vp_callback = callback_vp_vortex_peri_speed,
+				.vp = VORTEX_SPEED_M_VP,
+				.vp_callback = callback_vp_vortex_speed_m,
 		},
 		{
-				.vp = VORTEX_SPEED_STD_VP,
-				.vp_callback = callback_vp_vortex_peri_speed,
+				.vp = VORTEX_DOSE_PERI_VP,
+				.vp_callback = callback_vp_vortex_speed_m,
+		},
+		{
+				.vp = VORTEX_DOSE_PROP_VP,
+				.vp_callback = callback_vp_vortex_dose_prop,
 		},
 		{
 				.vp = TIMESET_VP,
@@ -216,12 +232,22 @@ __weak	uint32_t	callback_vp_ozone(uint16_t	data0_val,uint16_t	data1_val)
 }
 __weak	uint32_t	callback_vp_peltier1(uint16_t	data0_val,uint16_t	data1_val)
 {
-	return 0;
+	return peltier_1_start(data1_val);
 }
 __weak	uint32_t	callback_vp_peltier2(uint16_t	data0_val,uint16_t	data1_val)
 {
-	return 0;
+	return peltier_2_start(data1_val);
 }
+__weak	uint32_t	callback_vp_incr_peltier1(uint16_t	data0_val,uint16_t	data1_val)
+{
+	return peltier_1_intensity(data1_val);
+}
+__weak	uint32_t	callback_vp_incr_peltier2(uint16_t	data0_val,uint16_t	data1_val)
+{
+	return peltier_2_intensity(data1_val);
+}
+//	return linfocup_set_intensity(data1_val);
+
 __weak	uint32_t	callback_vp_airpen(uint16_t	data0_val,uint16_t	data1_val)
 {
 	return airpen_set_out(data1_val);
@@ -266,22 +292,32 @@ __weak	uint32_t	callback_vp_au_ionopen_clean(uint16_t	data0_val,uint16_t	data1_v
 {
 	return 0;
 }
-__weak	uint32_t	callback_vp_vortex(uint16_t	data0_val,uint16_t	data1_val)
+__weak	uint32_t	callback_vp_vortex_start_peri(uint16_t	data0_val,uint16_t	data1_val)
 {
-	return vortex_start(data1_val);
+	return vortex_start_peri(data1_val);
 }
-__weak	uint32_t	callback_vp_vortex_dose(uint16_t	data0_val,uint16_t	data1_val)
+__weak	uint32_t	callback_vp_vortex_start_prop(uint16_t	data0_val,uint16_t	data1_val)
+{
+	return vortex_start_prop(data1_val);
+}
+__weak	uint32_t	callback_vp_vortex_set_dose(uint16_t	data0_val,uint16_t	data1_val)
 {
 	return vortex_set_dose(data1_val);
 }
-__weak	uint32_t	callback_vp_vortex_vacuum(uint16_t	data0_val,uint16_t	data1_val)
+__weak	uint32_t	callback_vp_vortex_set_vacuum(uint16_t	data0_val,uint16_t	data1_val)
 {
 	return vortex_set_vacuum(data1_val);
 }
-__weak	uint32_t	callback_vp_vortex_speed(uint16_t	data0_val,uint16_t	data1_val)
+__weak	uint32_t	callback_vp_vortex_speed_m(uint16_t	data0_val,uint16_t	data1_val)
 {
-	return vortex_set_speed(data1_val);
+	return vortex_speed_m(data1_val);
 }
+
+__weak uint32_t callback_vp_vortex_dose_prop(uint16_t	data0_val,uint16_t	data1_val)
+{
+	return vortex_set_dose(data1_val);
+}
+
 __weak	uint32_t	callback_vp_au_page_switch(uint16_t	data0_val,uint16_t	data1_val)
 {
 	HYDRA_Struct.global_timer_value = HYDRA_Struct.global_timer = GLOBAL_TIMER_DEFAULT;

@@ -37,7 +37,7 @@ uint16_t	last_stepper_speed=0;
 uint16_t	last_motor_speed=0;
 uint16_t	vortex_status=0;
 uint16_t	vortex_peri_not_std=0;
-uint32_t	vortex_set_dose(uint16_t	data1_val)
+uint32_t	vortex_set_dose_OLD(uint16_t	data1_val)
 {
 	switch ( data1_val )
 	{
@@ -61,43 +61,53 @@ uint32_t	vortex_set_dose(uint16_t	data1_val)
 	return 0;
 }
 
+#define	STEP_FROM_VP	3
+uint16_t vortex_vacuum_dose_table[] =
+{
+		700,
+		600,
+		560,
+		300,
+};
+
 uint32_t	vortex_set_vacuum(uint16_t	data1_val)
 {
+uint16_t  pwm_val = 0;
 	if ( vortex_status == 0 )
 		return 0;
-	switch(data1_val)
+
+	if ( data1_val  < 4 )
 	{
-	case 0 :
-		pwm_stop(&Pwm_TIM15_Control,TIM_CHANNEL_1);
-		return 0;
-		break;
-	case 1 :
-		pwm_set_width(&Pwm_TIM15_Control,Pwm_TIM15_Control.period/3,TIM_CHANNEL_1);
-		break;
-	case 2 :
-		pwm_set_width(&Pwm_TIM15_Control,Pwm_TIM15_Control.period/2,TIM_CHANNEL_1);
-		break;
-	case 3 :
-		pwm_set_width(&Pwm_TIM15_Control,(Pwm_TIM15_Control.period/1)+10,TIM_CHANNEL_1);
-		break;
+		pwm_val = vortex_vacuum_dose_table[data1_val];
+		pwm_set_width(&Pwm_TIM15_Control,pwm_val,TIM_CHANNEL_1);
+		pwm_start(&Pwm_TIM15_Control,TIM_CHANNEL_1);
 	}
+	else
+		pwm_stop(&Pwm_TIM15_Control,TIM_CHANNEL_1);
 	set_gpio_mode(VORTEX_PROP_PORT,VORTEX_PROP_PIN,MODE_AF);
-	pwm_start(&Pwm_TIM15_Control,TIM_CHANNEL_1);
 	return 0;
 }
 
-uint32_t	callback_vp_vortex_std_speed(uint16_t	data1_val)
+
+uint32_t	vortex_set_dose(uint16_t	data1_val)
 {
+uint16_t  pwm_val = 0;
 	if ( vortex_status == 0 )
 		return 0;
+
+	if ( data1_val  < 4 )
+	{
+		pwm_val = vortex_vacuum_dose_table[3-data1_val];
+		pwm_set_width(&Pwm_TIM15_Control,pwm_val,TIM_CHANNEL_2);
+		pwm_start(&Pwm_TIM15_Control,TIM_CHANNEL_2);
+	}
+	else
+		pwm_stop(&Pwm_TIM15_Control,TIM_CHANNEL_2);
+	set_gpio_mode(VORTEX_PROP_PRODUCT_PORT,VORTEX_PROP_PRODUCT_PIN,MODE_AF);
 	return 0;
 }
 
-/* Settings rotation_speed for 24V pwm on 12V motor*/
-#define	VORTEX_PWM_SPEED_MIN	6
-#define	VORTEX_PWM_SPEED_MED	5
-#define	VORTEX_PWM_SPEED_MAX	4
-uint32_t	callback_vp_vortex_peri_speed(uint16_t	data1_val)
+uint32_t	vortex_speed_m(uint16_t	data1_val)
 {
 	if ( vortex_status == 0 )
 		return 0;
@@ -108,17 +118,9 @@ uint32_t	callback_vp_vortex_peri_speed(uint16_t	data1_val)
 		last_motor_speed = 0;
 		return 0;
 		break;
-	case 1 :
-		pwm_set_width(&Pwm_TIM3_Control,Pwm_TIM3_Control.period/VORTEX_PWM_SPEED_MIN,TIM_CHANNEL_2);
-		last_motor_speed = Pwm_TIM3_Control.period/VORTEX_PWM_SPEED_MIN;
-		break;
-	case 2 :
-		pwm_set_width(&Pwm_TIM3_Control,Pwm_TIM3_Control.period/VORTEX_PWM_SPEED_MED,TIM_CHANNEL_2);
-		last_motor_speed = Pwm_TIM3_Control.period/VORTEX_PWM_SPEED_MED;
-		break;
-	case 3 :
-		pwm_set_width(&Pwm_TIM3_Control,(Pwm_TIM3_Control.period/VORTEX_PWM_SPEED_MAX),TIM_CHANNEL_2);
-		last_motor_speed = (Pwm_TIM3_Control.period/VORTEX_PWM_SPEED_MAX);
+	default:
+		pwm_set_width(&Pwm_TIM3_Control,((Pwm_TIM3_Control.period/STEP_FROM_VP)*data1_val),TIM_CHANNEL_2);
+		last_motor_speed = ((Pwm_TIM3_Control.period/10)*data1_val);
 		break;
 	}
 	set_gpio_mode(VORTEX_MOTORPWM_PORT,VORTEX_MOTORPWM_PIN,MODE_AF);
@@ -160,26 +162,94 @@ static uint32_t vortex_cleanup_function(uint32_t	val0,uint32_t	val1)
 
 	last_stepper_speed = 0;
 	task_delay(50);
-	send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_VP,0);
+	send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_VP_START_PERI,0);
 	task_delay(50);
-	send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_DOSE_VP,0);
+
+	send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_VP_START_PROP,0);
+	task_delay(50);
+	send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_DOSE_PERI_VP,0);
 	task_delay(50);
 	send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_VACUUM_VP,0);
 	task_delay(50);
-	send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_SPEED_PERI_VP,0);
+	send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_DOSE_PROP_VP,0);
 	task_delay(50);
 	HYDRA_Struct.pump_status = 0;
 	return 0;
 }
 
-uint32_t vortex_start(uint32_t level)
+static uint32_t vortex_timeout_callback(uint32_t	val0,uint32_t	val1)
+{
+	vortex_status = 0;
+	HYDRA_Struct.global_timer_status = GLOBAL_TIMER_STOP;
+	global_timer_stop();
+	vortex_cleanup_function(0,0);
+	HYDRA_Struct.pump_status = 0;
+	HYDRA_Struct.vortex_running = 0;
+	return 	0;
+}
+
+uint32_t vortex_start_prop(uint32_t level)
+{
+	if ( level )
+	{
+		HAL_GPIO_WritePin(VORTEX_PUMP_PORT, VORTEX_PUMP_PIN, GPIO_PIN_SET);
+		HAL_GPIO_WritePin(VORTEX_EV3V_VACUUM_PORT, VORTEX_EV3V_VACUUM_PIN, GPIO_PIN_SET);
+		HAL_GPIO_WritePin(VORTEX_EV3V_HYDRA_PORT, VORTEX_EV3V_HYDRA_PIN, GPIO_PIN_SET);
+		HAL_GPIO_WritePin(VORTEX_PUMP24V_PORT, VORTEX_PUMP24V_PIN, GPIO_PIN_SET);
+
+		HAL_GPIO_WritePin(VORTEX_PRODUCT_BOTTLE_PORT, VORTEX_PRODUCT_BOTTLE_PIN, GPIO_PIN_SET);
+		HAL_GPIO_WritePin(VORTEX_PREPRODUCT_BOTTLE_PORT, VORTEX_PREPRODUCT_BOTTLE_PIN, GPIO_PIN_SET);
+		HAL_GPIO_WritePin(VORTEX_EV2V_VACUUM_PORT, VORTEX_EV2V_VACUUM_PIN, GPIO_PIN_SET);
+
+		HYDRA_Struct.cleanup_function = vortex_cleanup_function;
+		HYDRA_Struct.running_function = VORTEX_OP;
+		HYDRA_Struct.global_timer_status = GLOBAL_TIMER_RUNNING;
+		HYDRA_Struct.global_timer_elapsed_callback = vortex_timeout_callback;
+
+		set_gpio_mode(VORTEX_PROP_PORT,VORTEX_PROP_PIN,MODE_AF);
+		set_gpio_mode(VORTEX_MOTORPWM_PORT,VORTEX_MOTORPWM_PIN,MODE_AF);
+
+		vortex_status = 1;
+		HYDRA_Struct.vortex_running = 1;
+
+		vortex_set_vacuum(0);
+		vortex_set_dose(0);
+		HYDRA_Struct.pump_status = 1;
+	}
+	else
+	{
+		HAL_GPIO_WritePin(VORTEX_PUMP_PORT, VORTEX_PUMP_PIN, GPIO_PIN_RESET);
+		HAL_GPIO_WritePin(VORTEX_EV3V_VACUUM_PORT, VORTEX_EV3V_VACUUM_PIN, GPIO_PIN_RESET);
+		HAL_GPIO_WritePin(VORTEX_EV3V_HYDRA_PORT, VORTEX_EV3V_HYDRA_PIN, GPIO_PIN_RESET);
+		HAL_GPIO_WritePin(VORTEX_PUMP24V_PORT, VORTEX_PUMP24V_PIN, GPIO_PIN_RESET);
+
+		HAL_GPIO_WritePin(VORTEX_PRODUCT_BOTTLE_PORT, VORTEX_PRODUCT_BOTTLE_PIN, GPIO_PIN_RESET);
+		HAL_GPIO_WritePin(VORTEX_PREPRODUCT_BOTTLE_PORT, VORTEX_PREPRODUCT_BOTTLE_PIN, GPIO_PIN_RESET);
+		HAL_GPIO_WritePin(VORTEX_EV2V_VACUUM_PORT, VORTEX_EV2V_VACUUM_PIN, GPIO_PIN_RESET);
+
+		HYDRA_Struct.global_timer_status = GLOBAL_TIMER_STOP;
+
+		HAL_GPIO_WritePin(VORTEX_PROP_PORT, VORTEX_PROP_PIN, GPIO_PIN_RESET);
+		HAL_GPIO_WritePin(VORTEX_MOTORPWM_PORT, VORTEX_MOTORPWM_PIN, GPIO_PIN_RESET);
+		pwm_stop(&Pwm_TIM3_Control,TIM_CHANNEL_2);
+
+		vortex_status = 0;
+		HYDRA_Struct.vortex_running = 0;
+
+		HYDRA_Struct.pump_status = 0;
+		vortex_cleanup_function(0,0);
+	}
+	return 0;
+}
+
+uint32_t vortex_start_peri(uint32_t level)
 {
 	if ( level )
 	{
 		if ( HYDRA_Struct.stepper_running == 1 )
 		{
 			task_delay(50);
-			send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_VP,0);
+			send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_VP_START_PERI,0);
 			return 0;
 		}
 		HAL_GPIO_WritePin(VORTEX_PUMP_PORT, VORTEX_PUMP_PIN, GPIO_PIN_SET);

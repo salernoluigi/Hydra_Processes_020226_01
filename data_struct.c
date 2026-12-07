@@ -201,9 +201,11 @@ void hydra_register_devices(void)
 	uart_register(&Uart2_Exp_Drv);
 	uart_register(&Uart3_LCD_Drv);
 	uart_register(&Uart4_RS485_Drv);
+	/*
 	uart_register(&Uart5_3G_Drv);
 	uart_register(&Uart7_Easy_Drv);
 	uart_register(&Uart8_BT_Drv);
+	*/
 	stepper_register(&Stepper_Control);
 	pwm_register(&Pwm_TIM1_Control);
 	pwm_register(&Pwm_TIM3_Control);

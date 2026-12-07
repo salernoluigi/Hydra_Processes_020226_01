@@ -85,23 +85,27 @@
 /*
  * data0_val = data1_val = l = value
  */
-
+/*
 #define VORTEX_VP		  		0x1600	// start
 #define VORTEX_VACUUM_VP  		0x1601	// proporzionale vacuum vortex
 #define VORTEX_DOSE_VP	  		0x1602	// stepper dose
 #define VORTEX_SPEED_PERI_VP  	0x1603	// pwm motore peristaltica
 #define VORTEX_SPEED_STD_VP	  	0x1604	// pwm motore 12V
-/*
- * Proposal
- * #define VORTEX_VP		  		0x1600	// start
- * #define VORTEX_VACUUM_VP  		0x1601	// proporzionale vacuum vortex
- * #define VORTEX_SPEED_M_VP  		0x1602	// manipolo
- * #define VORTEX_DOSE_VP	  		0x1603	// stepper dose peristaltica
- * #define VORTEX_PROP_PROD_VP	  	0x1604	// proporzionale prodotto prop ev
- *
- * VORTEX_DOSE_VP in alternativa a VORTEX_PROP_PROD_VP
- *
- */
+*/
+
+/*Proposal */
+#ifdef NOT_INVERTED
+#define VORTEX_VP_START_PERI	0x1600	// start
+#define VORTEX_VP_START_PROP	0x1601	// start
+#else
+#define VORTEX_VP_START_PERI	0x1601	// start
+#define VORTEX_VP_START_PROP	0x1600	// start
+#endif
+#define VORTEX_VACUUM_VP  		0x1602	// proporzionale vacuum vortex
+#define VORTEX_SPEED_M_VP  		0x1603	// manipolo
+#define VORTEX_DOSE_PERI_VP 	0x1604	// stepper dose peristaltica
+#define VORTEX_DOSE_PROP_VP	  	0x1605	// proporzionale prodotto prop ev
+#define VORTEX_ALARM_VP 		0x1606	// vortex alarm indicator
 
 #define MOUSSE_VP         	0x1700	//
 

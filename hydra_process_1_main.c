@@ -34,7 +34,7 @@ void hydra_process_1_main_init(uint32_t process_id)
 {
 }
 
-uint8_t 	timbuf[32],easy_uart=0;
+uint8_t 	timbuf[32],rs485_uart=0;
 uint32_t	easy_result=0;
 
 void hydra_process_1_main(uint32_t process_id)
@@ -45,7 +45,7 @@ uint32_t	count=0;
 	create_timer(TIMER_ID_0,TIM_TICK,TIMERFLAGS_FOREVER | TIMERFLAGS_ENABLED);
 	adc_start(&ADC_Drv);
 	uart_start_receive(&Uart3_LCD_Drv);
-	uart_start_receive(&Uart7_Easy_Drv);
+	uart_start_receive(&Uart4_RS485_Drv);
 	global_timer_init();
 	while(1)
 	{
@@ -80,14 +80,17 @@ uint32_t	count=0;
 							HAL_GPIO_WritePin(AC_CMD0_GPIO_Port, AC_CMD0_Pin, GPIO_PIN_SET);
 							HAL_GPIO_WritePin(PIN_TIM1_CH2_GPIO_Port, PIN_TIM1_CH2_Pin, GPIO_PIN_SET);
 						}
-						if ( HYDRA_Struct.hydrapen_running == 1 )
+						if (( HYDRA_Struct.hydrapen_running == 1 ) || (HYDRA_Struct.vortex_running == 1 ))
 						{
 							if ( HAL_GPIO_ReadPin(FLOATER_GPIO_Port, FLOATER_Pin) == 0 )
 							{
 								HAL_GPIO_WritePin(AC_CMD0_GPIO_Port, AC_CMD0_Pin, GPIO_PIN_RESET);
 								HYDRA_Struct.global_timer_status = GLOBAL_TIMER_STOP;
 								task_delay(50);
-								send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,HYDRAPEN_ALARM_VP,0);
+								if ( HYDRA_Struct.hydrapen_running == 1 )
+									send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,HYDRAPEN_ALARM_VP,0);
+								if ( HYDRA_Struct.vortex_running == 1 )
+									send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_ALARM_VP,0);
 							}
 							else
 							{
@@ -96,7 +99,10 @@ uint32_t	count=0;
 								{
 									HYDRA_Struct.global_timer_status = GLOBAL_TIMER_RUNNING;
 									task_delay(50);
-									send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,HYDRAPEN_ALARM_VP,1);
+									if ( HYDRA_Struct.hydrapen_running == 1 )
+										send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,HYDRAPEN_ALARM_VP,0);
+									if ( HYDRA_Struct.vortex_running == 1 )
+										send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,VORTEX_ALARM_VP,0);
 								}
 							}
 						}
@@ -126,12 +132,11 @@ uint32_t	count=0;
 			if ( uart_get_rxlen(&Uart3_LCD_Drv) > 2)
 				lcd_parser(&Uart3_LCD_Drv);
 		}
-		if (( wakeup & WAKEUP_FROM_EASY_UART_IRQ) == WAKEUP_FROM_EASY_UART_IRQ)
+		if (( wakeup & WAKEUP_FROM_RS485_UART_IRQ) == WAKEUP_FROM_RS485_UART_IRQ)
 		{
 			if (( flags & WAKEUP_FLAGS_UART_RX) == WAKEUP_FLAGS_UART_RX )
-				easy_uart++;
+				rs485_uart++;
 		}
-
 		if (( wakeup & WAKEUP_FROM_SW_MODULES_IRQ) == WAKEUP_FROM_SW_MODULES_IRQ)
 		{
 			if ( (Stepper_Control.status & STEPPER_CHANNEL_STARTED) == 0)

@@ -43,8 +43,9 @@
 
 
 uint32_t	vortex_init(void);
-uint32_t	vortex_start(uint32_t level);
+uint32_t	vortex_start_peri(uint32_t level);
+uint32_t	vortex_start_prop(uint32_t level);
 uint32_t	vortex_set_dose(uint16_t	data1_val);
 uint32_t	vortex_set_vacuum(uint16_t	data1_val);
-uint32_t	vortex_set_speed(uint16_t	data1_val);
+uint32_t	vortex_speed_m(uint16_t	data1_val);
 #endif /* HYDRA_VORTEX_H_ */

@@ -137,9 +137,11 @@ typedef struct
 	uint8_t 		jetpeel_time;
 	uint8_t 		jetpeel_enable;
 	uint8_t 		airpen_enable;
+	uint8_t 		peltier_enable;
 	uint16_t		current_page;
 	uint8_t			pump_status;
 	uint8_t			hydrapen_running;
+	uint8_t			vortex_running;
 	uint8_t			stepper_running;
 	uint16_t		stepper_running_timeout;
 	uint8_t			ee_sd_flags;
@@ -292,6 +294,7 @@ typedef struct
 #define	MOUSSE_OP		6
 #define	PRESSO_OP		7
 #define	VORTEX_OP		8
+#define	PELTIER_OP		9
 
 #define	__STDRAM_DATA_AREA	__attribute__ ((aligned (32)))
 //#define	__PRESSO_DATA_AREA	__attribute__((section(".d2ram"))) __attribute__ ((aligned (32)))
@@ -325,6 +328,7 @@ extern	void stepper_callback(uint32_t value);
 #include "Functions/linfocup.h"
 #include "Functions/hydrapen.h"
 #include "Functions/presso.h"
+#include "Functions/peltier.h"
 
 #include "Easy_functions/easy_functions.h"
 

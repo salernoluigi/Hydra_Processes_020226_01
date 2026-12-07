@@ -40,7 +40,7 @@ static uint32_t jetpeel_timeout_callback(uint32_t	val0,uint32_t	val1)
 	HYDRA_Struct.jetpeel_enable = 0;
 	HYDRA_Struct.global_timer_status = GLOBAL_TIMER_STOP;
 	task_delay(50);
-	send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,AIRPEN_VP,0);
+	send_numeric_dwin_packet(&Uart3_LCD_Drv,0x0682,JETPEEL_VP,0);
 	task_delay(50);
 	global_timer_stop();
 	HYDRA_Struct.pump_status = 0;
