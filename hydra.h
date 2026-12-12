@@ -43,6 +43,7 @@ extern	TIM_HandleTypeDef htim6;
 extern	TIM_HandleTypeDef htim15;
 extern	TIM_HandleTypeDef htim16;
 extern	TIM_HandleTypeDef htim17;
+extern	DMA_HandleTypeDef hdma_tim17_ch1;
 
 extern	UART_HandleTypeDef huart4;
 extern	UART_HandleTypeDef huart5;

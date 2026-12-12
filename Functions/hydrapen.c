@@ -92,17 +92,17 @@ static uint32_t hydrapen_timeout_callback(uint32_t	val0,uint32_t	val1)
 
 uint16_t hydrapen_vacuum_table[] =
 {
+		900, //700
 		700,
-		650,
-		625,
-		610,
-		605,
+		660,
+		640,
+		615,
 		600,
 		590,
 		570,
 		560,
-		300,
-		300,
+		540,
+		300,//300
 };
 
 uint32_t	hydrapen_set_vacuum(uint16_t	data1_val)
@@ -111,7 +111,7 @@ uint16_t  pwm_val = 0;
 	if ( hydrapen_status == 0 )
 		return 0;
 
-	if ( data1_val  < 10 )
+	if ( data1_val  < 11 )
 	{
 		pwm_val = hydrapen_vacuum_table[data1_val];
 		pwm_set_width(&Pwm_TIM15_Control,pwm_val,TIM_CHANNEL_1);
@@ -124,17 +124,17 @@ uint16_t  pwm_val = 0;
 
 uint16_t hydrapen_product_table[] =
 {
-		700,
+		700, //700
+		530,//300
+		540,
+		560,
+		570,
+		590,
 		600,
-		610,
-		620,
-		630,
+		615,
 		640,
-		650,
 		660,
-		670,
 		680,
-		690,
 };
 
 uint32_t	hydrapen_set_prod(uint16_t	data1_val)

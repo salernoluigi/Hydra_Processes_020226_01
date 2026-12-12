@@ -171,8 +171,11 @@ __STDRAM_DATA_AREA	Pwm_Control_DriverStruct_t	Pwm_TIM15_Control =
 {
 		.timer = &htim15,
 		//.period = 1666/2,
+		//.prescaler = 5,
+		.prescaler = 480,
 		.period = 700,
-		.pulse_width = {PWM_DEFAULT_PW,PWM_DEFAULT_PW,PWM_DEFAULT_PW,PWM_DEFAULT_PW,},
+		//.period = 57143,
+		.pulse_width = {0,0,0,0,},
 };
 
 /* Stepper */
