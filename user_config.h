@@ -24,7 +24,7 @@
 #define PROJECT_LIB_MODULES_H_
 
 #define		USER_PROCESSES		1
-#define 	WS2812_NUM_LEDS     44
+#define 	WS2812_NUM_LEDS     45
 
 #define 	USB_DEVICE_ENABLED	1
 #define		USB_CDC				1

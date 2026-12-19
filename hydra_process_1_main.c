@@ -25,25 +25,11 @@
 #ifndef	SAMPLE_PROCESSES_ENABLED
 #include "hydra.h"
 
-uint16_t ws2812_work_buf[WS2812_DMA_BUF_SIZE];
-LED_Frame_Struct_t		LED_Frame[WS2812_NUM_LEDS];
-WS2812_DriverStruct_t	WS2812_Drv =
-{
-	.wakeup_id 			 = WAKEUP_FROM_TIM_IRQ,
-	.ws2812_timer        = &htim17,
-	.hdma                = &hdma_tim17_ch1,
-	.tim_instance        = TIM17,
-	.dma_instance        = DMA1,
-	.tim_channel         = TIM_CHANNEL_1,
-	.tim_dma_cc_id       = TIM_DMA_CC1,
-	.num_leds            = WS2812_NUM_LEDS,
-	.dma_buf_size        = WS2812_DMA_BUF_SIZE,
-	.dma_pwm_buffer      = ws2812_work_buf,
-	.led_strip_data		 = LED_Frame,
-	.brightness			 = 0x3f,
-};
 
-uint32_t prescaler = 960;
+
+uint32_t 	prescaler = 960;
+uint8_t 	rs485_uart=0;
+
 void stepper_callback(uint32_t value)
 {
 	stepper_set_prescaler(&Stepper_Control,prescaler);
@@ -51,70 +37,15 @@ void stepper_callback(uint32_t value)
 
 void hydra_process_1_main_init(uint32_t process_id)
 {
-	ws2812_register(&WS2812_Drv);
 }
 
-uint8_t 	timbuf[32],rs485_uart=0;
 uint32_t	easy_result=0;
-LED_Frame_Struct_t	pattern;
-uint32_t	ledlit=0,bright=0;
 
-void ws2812_process(void)
-{
-	if (WS2812_Drv.transmitting == 0 )
-	{
-		LED_Frame[(ledlit-1) & 0x07] = (LED_Frame_Struct_t){0, 0, 0}; // Clear last pixel
-		LED_Frame[ledlit] = pattern; // Set first pixel Blue
-		ws2812_Show_Frame(&WS2812_Drv);
-		ledlit++;
-		if ( ledlit == WS2812_NUM_LEDS)
-			ledlit = 0;
-		if ( bright )
-		{
-			WS2812_Drv.brightness++;
-			if( WS2812_Drv.brightness == 255 )
-			{
-				bright = 0;
-			}
-		}
-		else
-		{
-			WS2812_Drv.brightness--;
-			if( WS2812_Drv.brightness == 1 )
-			{
-				bright = 1;
-				if ( pattern.R == 255 )
-				{
-					pattern.R = 0;
-					pattern.G = 255;
-					pattern.B = 0;
-				}
-				else if ( pattern.G == 255 )
-				{
-					pattern.R = 0;
-					pattern.G = 0;
-					pattern.B = 255;
-				}
-				else if ( pattern.B == 255 )
-				{
-					pattern.R = 255;
-					pattern.G = 0;
-					pattern.B = 0;
-				}
-			}
-		}
-	}
-}
 
 void hydra_process_1_main(uint32_t process_id)
 {
 uint32_t	wakeup,flags;
 uint32_t	count=0;
-
-	pattern.R = 255;
-	pattern.G = 0;
-	pattern.B = 0;
-	WS2812_Drv.brightness = 0;
 
 	hydra_register_devices();
 	create_timer(TIMER_ID_0,TIM_TICK,TIMERFLAGS_FOREVER | TIMERFLAGS_ENABLED);
@@ -128,21 +59,12 @@ uint32_t	count=0;
 		get_wakeup_flags(&wakeup,&flags);
 		if (( wakeup & WAKEUP_FROM_TIMER) == WAKEUP_FROM_TIMER)
 		{
-			ws2812_process();
-
 			process_led();
 			jetpeel_timer_call();
 			if ( HYDRA_Struct.running_function == PRESSO_OP )
 				presso_sequencer_sm();
 			count++;
-			if ( HAL_GPIO_ReadPin(FLOATER_GPIO_Port, FLOATER_Pin) == 0 )
-			{
-				HAL_GPIO_WritePin(BT_KEY_GPIO_Port, BT_KEY_Pin, GPIO_PIN_RESET);
-			}
-			else
-			{
-				HAL_GPIO_WritePin(BT_KEY_GPIO_Port, BT_KEY_Pin, GPIO_PIN_SET);
-			}
+
 			if (( count == 5 ) || ( count == 10 ))
 			{
 				if ( count == 10 )
