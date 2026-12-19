@@ -92,17 +92,17 @@ static uint32_t hydrapen_timeout_callback(uint32_t	val0,uint32_t	val1)
 
 uint16_t hydrapen_vacuum_table[] =
 {
-		900, //700
-		700,
-		660,
-		640,
-		615,
-		600,
-		590,
-		570,
-		560,
-		540,
-		300,//300
+		700, //700
+		625, //700
+		605, //660
+		568, //640
+		559, //615
+		551, //600
+		544, //590
+		537, //570
+		529, //560
+		522, //540
+		300, //300
 };
 
 uint32_t	hydrapen_set_vacuum(uint16_t	data1_val)
@@ -124,17 +124,17 @@ uint16_t  pwm_val = 0;
 
 uint16_t hydrapen_product_table[] =
 {
-		700, //700
-		530,//300
-		540,
-		560,
-		570,
-		590,
-		600,
-		615,
-		640,
-		660,
-		680,
+		620, //0     chiusa,spenta
+		646, //1     inizio apertura
+		655, //2
+		660, //3
+		665, //4
+		670, //5
+		675, //6
+		678, //7
+		680, //8
+		690, //9
+		800, //10    24Volt aperta 100%
 };
 
 uint32_t	hydrapen_set_prod(uint16_t	data1_val)
