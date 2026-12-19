@@ -135,7 +135,14 @@ uint32_t	count=0;
 			if ( HYDRA_Struct.running_function == PRESSO_OP )
 				presso_sequencer_sm();
 			count++;
-
+			if ( HAL_GPIO_ReadPin(FLOATER_GPIO_Port, FLOATER_Pin) == 0 )
+			{
+				HAL_GPIO_WritePin(BT_KEY_GPIO_Port, BT_KEY_Pin, GPIO_PIN_RESET);
+			}
+			else
+			{
+				HAL_GPIO_WritePin(BT_KEY_GPIO_Port, BT_KEY_Pin, GPIO_PIN_SET);
+			}
 			if (( count == 5 ) || ( count == 10 ))
 			{
 				if ( count == 10 )
